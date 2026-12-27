@@ -1,4 +1,6 @@
 import json
+import threading
+import time
 
 from mistralai import Mistral
 
@@ -25,6 +27,26 @@ def init_client() -> Mistral:
 		api_key=settings.ai_key,
 		timeout_ms=int(settings.mistral_timeout * 1000),
 	)
+
+
+_call_lock = threading.Lock()
+_last_call_end = 0.0
+
+
+def _complete(client: Mistral, **kwargs):
+	"""Every Mistral call goes through here so consecutive calls (rows, the
+	hidden-text retry, and concurrent requests) are spaced mistral_request_gap
+	apart, end to start: Mistral rate-limits bursts. The lock is held across the
+	call, so Mistral calls run one at a time."""
+	global _last_call_end
+	with _call_lock:
+		wait = _last_call_end + get_settings().mistral_request_gap - time.monotonic()
+		if wait > 0:
+			time.sleep(wait)
+		try:
+			return client.chat.complete(**kwargs)
+		finally:
+			_last_call_end = time.monotonic()
 
 
 def build_prompt(
@@ -235,7 +257,8 @@ def query_senses(
 	]
 
 	def complete() -> str:
-		response = client.chat.complete(
+		response = _complete(
+			client,
 			model=get_settings().mistral_model,
 			messages=messages,
 			response_format=response_format,
@@ -387,7 +410,8 @@ def translate_as_is(client: Mistral, entry: WordEntry, target_lang: str) -> list
 		"matching the requested schema."
 	)
 
-	response = client.chat.complete(
+	response = _complete(
+		client,
 		model=get_settings().mistral_model,
 		messages=[
 			{"role": "system", "content": system_prompt},

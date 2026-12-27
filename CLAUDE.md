@@ -44,7 +44,8 @@ tests/                  pytest; every connector is faked (no network, no credits
 
 1. **Generate** (`POST /api/generate`): rows of `kind` `generated` | `as_is` ->
    `services.generate_batch` -> Mistral -> `CardDraft`s + per-row `GenerateError`s.
-   Serial, about 2s per row. One row can fan out into several senses, with ids `f"{source_id}#{n}"`.
+   Serial, about 2s per row, plus `MISTRAL_REQUEST_GAP` (1s) between Mistral calls
+   (`mistral_connector._complete`, which every call must go through). One row can fan out into several senses, with ids `f"{source_id}#{n}"`.
    `max_senses` (1..3, default 3) caps that. `context` (the page sentence) makes a
    one-sense request pick the meaning used there. The extension sends `1` plus the context.
    Before generating, the web page asks `POST /api/words/existing` how many notes each word
@@ -79,7 +80,8 @@ tests/                  pytest; every connector is faked (no network, no credits
 - **Changing `schemas.py` means changing `packages/api/src/types.ts` in the same change.**
   No codegen. Check `/docs`.
 - **Audio is content-addressed:** `{readable}_{hash}.mp3`, so identical text
-  reuses the file. The `[sound:...]` tag always goes on the note's **back** field.
+  reuses the file. A manual cloze's readable part is its hidden text only
+  (`services.spoken_text`, read from `cloze_sentence`). The `[sound:...]` tag always goes on the note's **back** field.
   `audio_side` only decides *what* is read (sentence vs translation).
 - **Hints are never read aloud.** `cloze.render` returns `(plain, cloze)`, and only
   `plain` goes to TTS.

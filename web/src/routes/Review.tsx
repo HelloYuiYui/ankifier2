@@ -33,6 +33,7 @@ export function Review() {
 	const toggleKeep = useBatch((s) => s.toggleKeep)
 	const setAllKeep = useBatch((s) => s.setAllKeep)
 	const updateDraft = useBatch((s) => s.updateDraft)
+	const setAllTags = useBatch((s) => s.setAllTags)
 	const startAdding = useBatch((s) => s.startAdding)
 	const setResults = useBatch((s) => s.setResults)
 	const fail = useBatch((s) => s.fail)
@@ -156,7 +157,7 @@ export function Review() {
 						</tr>
 					</thead>
 					<tbody>
-						{drafts.map((d) => (
+						{drafts.map((d, i) => (
 							<tr
 								key={d.id}
 								className={
@@ -242,6 +243,20 @@ export function Review() {
 										value={d.extraTags ?? ''}
 										onChange={edit(d.id, 'extraTags')}
 									/>
+									{i === 0 &&
+										drafts.length > 1 &&
+										d.extraTags?.trim() && (
+											<button
+												type="button"
+												className="icon"
+												title="Replace every other card's tags with these"
+												onClick={() =>
+													setAllTags(d.extraTags ?? '')
+												}
+											>
+												Copy to all ↓
+											</button>
+										)}
 								</td>
 								{showSenses && (
 									<td className="small muted">
