@@ -97,3 +97,16 @@ test.describe('when the add fails', () => {
 		await expect(add).toBeEnabled()
 	})
 })
+
+test("the first card's tags can be copied to every card", async ({ page }) => {
+	const first = page.getByRole('row').filter({ hasText: 'The ice melts.' })
+	await expect(page.getByRole('button', { name: 'Copy to all' })).toBeHidden()
+
+	await first.getByRole('button', { name: 'Add tags' }).click()
+	const tags = page.getByLabel('Tags')
+	await tags.fill('food, week 3')
+	await tags.blur()
+	await page.getByRole('button', { name: 'Copy to all' }).click()
+
+	await expect(unclozedRow(page).getByText('food, week 3')).toBeVisible()
+})

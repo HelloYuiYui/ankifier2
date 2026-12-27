@@ -186,3 +186,24 @@ def test_a_failed_retry_keeps_the_first_answer():
 	client.chat.complete = complete
 	sense = query_senses(client, entry("arbre"), "French")[0]
 	assert sense.sentence == "L'arbre pousse."
+
+
+def test_calls_are_spaced_by_the_request_gap(monkeypatch):
+	from ankifier import mistral_connector
+
+	monkeypatch.setenv("MISTRAL_REQUEST_GAP", "2.5")
+	clock = [100.0]
+	slept = []
+	monkeypatch.setattr(mistral_connector.time, "monotonic", lambda: clock[0])
+
+	def sleep(seconds):
+		slept.append(seconds)
+		clock[0] += seconds
+
+	monkeypatch.setattr(mistral_connector.time, "sleep", sleep)
+	monkeypatch.setattr(mistral_connector, "_last_call_end", 0.0)
+	client = FakeClient([raw_sense(1)])
+	query_senses(client, entry(), "French")
+	clock[0] += 1.0
+	query_senses(client, entry(), "French")
+	assert slept == [1.5]

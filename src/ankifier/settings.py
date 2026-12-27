@@ -40,6 +40,8 @@ class Settings(BaseSettings):
 	target_lang: str = "French"
 	mistral_model: str = "ministral-14b-latest"
 	mistral_timeout: float = 60.0
+	# Seconds between the end of one Mistral call and the start of the next.
+	mistral_request_gap: float = 1.0
 
 	# --- audio -------------------------------------------------------------
 	audio_dir: Path = Path("audio")

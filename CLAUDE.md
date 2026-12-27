@@ -44,7 +44,8 @@ tests/                  pytest; every connector is faked (no network, no credits
 
 1. **Generate** (`POST /api/generate`): rows of `kind` `generated` | `as_is` ->
    `services.generate_batch` -> Mistral -> `CardDraft`s + per-row `GenerateError`s.
-   Serial, about 2s per row. One row can fan out into several senses, with ids `f"{source_id}#{n}"`.
+   Serial, about 2s per row, plus `MISTRAL_REQUEST_GAP` (1s) between Mistral calls
+   (`mistral_connector._complete`, which every call must go through). One row can fan out into several senses, with ids `f"{source_id}#{n}"`.
    `max_senses` (1..3, default 3) caps that. `context` (the page sentence) makes a
    one-sense request pick the meaning used there. The extension sends `1` plus the context.
    Before generating, the web page asks `POST /api/words/existing` how many notes each word

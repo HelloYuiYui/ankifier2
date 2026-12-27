@@ -70,6 +70,8 @@ interface BatchState {
 	startWorking: (source: 'generate' | 'manual') => void
 	setDrafts: (drafts: CardDraft[], errors?: GenerateError[]) => void
 	updateDraft: (id: string, patch: Partial<CardDraft>) => void
+	/** Replaces every draft's tags, for batches of words that share them. */
+	setAllTags: (extraTags: string) => void
 	toggleKeep: (id: string, value?: boolean) => void
 	setAllKeep: (value: boolean) => void
 
@@ -132,6 +134,9 @@ export const useBatch = create<BatchState>()(
 				set((s) => ({
 					drafts: s.drafts.map((d) => (d.id === id ? { ...d, ...patch } : d)),
 				})),
+
+			setAllTags: (extraTags) =>
+				set((s) => ({ drafts: s.drafts.map((d) => ({ ...d, extraTags })) })),
 
 			toggleKeep: (id, value) =>
 				set((s) => ({ keep: { ...s.keep, [id]: value ?? !s.keep[id] } })),

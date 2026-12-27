@@ -22,6 +22,7 @@ _ANKIFIER_ENV = (
 	"TARGET_LANG",
 	"MISTRAL_MODEL",
 	"MISTRAL_TIMEOUT",
+	"MISTRAL_REQUEST_GAP",
 	"AUDIO_DIR",
 	"ELEVENLABS_VOICE_ID",
 	"ELEVENLABS_VOICE_ID_BULGARIAN",
@@ -39,6 +40,8 @@ _ANKIFIER_ENV = (
 def hermetic_settings(monkeypatch):
 	for name in _ANKIFIER_ENV:
 		monkeypatch.delenv(name, raising=False)
+	# Real sleeps would only slow the suite; the gap test sets its own.
+	monkeypatch.setenv("MISTRAL_REQUEST_GAP", "0")
 	# get_settings is lru_cached, so a Settings built during import (with the
 	# real environment still in place) would otherwise be reused here.
 	get_settings.cache_clear()
