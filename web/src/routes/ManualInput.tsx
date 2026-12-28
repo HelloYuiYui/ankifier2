@@ -112,27 +112,45 @@ export function ManualInput() {
 		remove: removeRow,
 	} = rowActions(rows, setRows, () => emptyManualRow(audioSide))
 
-	const importCsv = async (e: ChangeEvent<HTMLInputElement>) => {
-		const file = e.target.files?.[0]
-		// Cleared so picking the same file again still fires onChange.
-		e.target.value = ''
-		if (!file) return
-
-		const { rows: imported, skipped } = manualRowsFromCsv(await file.text(), () =>
+	/** `source` names where the text came from: a file name or "the clipboard". */
+	const importText = (text: string, source: string) => {
+		const { rows: imported, skipped } = manualRowsFromCsv(text, () =>
 			emptyManualRow(audioSide),
 		)
 		if (!imported.length) {
 			setNotice(null)
-			setError(`${file.name} has no rows with a front.`)
+			setError(`No rows with a front in ${source}.`)
 			return
 		}
 		// Appended after the rows already typed, minus the blank ones.
 		setRows([...rows.filter((r) => r.front.trim() || r.back.trim()), ...imported])
 		setError(null)
 		setNotice(
-			`Imported ${imported.length} row${imported.length > 1 ? 's' : ''} from ${file.name}` +
+			`Imported ${imported.length} row${imported.length > 1 ? 's' : ''} from ${source}` +
 				(skipped ? `, skipped ${skipped} without a front.` : '.'),
 		)
+	}
+
+	const importCsv = async (e: ChangeEvent<HTMLInputElement>) => {
+		const file = e.target.files?.[0]
+		// Cleared so picking the same file again still fires onChange.
+		e.target.value = ''
+		if (!file) return
+		importText(await file.text(), file.name)
+	}
+
+	const pasteCsv = async () => {
+		let text: string
+		try {
+			text = await navigator.clipboard.readText()
+		} catch {
+			setNotice(null)
+			setError(
+				'Could not read the clipboard. Allow clipboard access and try again.',
+			)
+			return
+		}
+		importText(text, 'the clipboard')
 	}
 
 	const toReview = async () => {
@@ -204,9 +222,9 @@ export function ManualInput() {
 				Nothing here touches the Mistral AI. Mark what to hide as{' '}
 				<code>[[word]]</code>, or <code>[[word:hint]]</code> to show a hint on
 				the card. A front without markers becomes a plain front/back card. A
-				comma-separated CSV import takes front, back and an optional audio
-				column (<code>front</code> or <code>back</code>), by position or by a
-				header naming them.
+				comma-separated CSV import (from a file or pasted from the clipboard)
+				takes front, back and an optional audio column (<code>front</code> or{' '}
+				<code>back</code>), by position or by a header naming them.
 			</p>
 			<p className="intro">
 				<strong>Audio</strong> picks which side is read aloud — switch a row to{' '}
@@ -345,6 +363,7 @@ export function ManualInput() {
 			<div className="actions">
 				<button onClick={addRow}>Add row</button>
 				<button onClick={() => fileInput.current?.click()}>Import CSV</button>
+				<button onClick={() => void pasteCsv()}>Paste CSV</button>
 				<input
 					ref={fileInput}
 					type="file"

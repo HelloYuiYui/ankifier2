@@ -56,8 +56,25 @@ test('a CSV with no fronts is reported and changes nothing', async ({ page }) =>
 	await page.getByPlaceholder('Il faut que tu [[sois:être]] là').fill('déjà là')
 	await page.getByLabel('CSV file').setInputFiles(file('empty.csv', ',only a back\n'))
 
-	await expect(page.getByText('empty.csv has no rows with a front.')).toBeVisible()
+	await expect(page.getByText('No rows with a front in empty.csv.')).toBeVisible()
 	await expect(page.getByPlaceholder('Il faut que tu [[sois:être]] là')).toHaveValue(
 		'déjà là',
 	)
+})
+
+test('a CSV pasted from the clipboard imports like a file', async ({
+	page,
+	context,
+}) => {
+	await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+	await page.evaluate(() =>
+		navigator.clipboard.writeText('front,back,audio\nLe [[chat]],The cat,back\n'),
+	)
+	await page.getByRole('button', { name: 'Paste CSV' }).click()
+
+	await expect(page.getByText('Imported 1 row from the clipboard.')).toBeVisible()
+	await expect(page.getByPlaceholder('Il faut que tu [[sois:être]] là')).toHaveValue(
+		'Le [[chat]]',
+	)
+	await expect(page.getByLabel('Audio from')).toHaveValue('back')
 })
