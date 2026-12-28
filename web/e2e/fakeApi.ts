@@ -37,9 +37,10 @@ export const health: HealthResponse = {
 		asIs: 'French::Grammar',
 		manual: 'French::Vocabulary',
 		bulgarian: 'Bulgarian',
+		arabic: 'Arabic',
 	},
 	targetLang: 'French',
-	ankiDecks: ['French::Vocabulary', 'French::Grammar', 'Bulgarian'],
+	ankiDecks: ['French::Vocabulary', 'French::Grammar', 'Bulgarian', 'Arabic'],
 }
 
 const MARKER_RE = /\[\[(.+?)\]\]/g

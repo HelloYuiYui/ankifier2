@@ -30,7 +30,7 @@ AudioSide = Literal["front", "back"]
 # The text itself is what tells ElevenLabs the language: eleven_multilingual_v2
 # detects it and ignores a language_code. French is the only language Mistral
 # generates for, so any other language is manual-only -- see CardDraft.
-Language = Literal["french", "bulgarian"]
+Language = Literal["french", "bulgarian", "arabic"]
 
 
 class Base(BaseModel):
@@ -101,7 +101,7 @@ class CardDraft(Base):
 	def _only_french_is_generated(self) -> "CardDraft":
 		# The prompts, the article parsing and the gender enum are all French,
 		# so a generated or as-is card in another language would be French
-		# grammar wearing a Bulgarian deck name. Rejected rather than coerced.
+		# grammar wearing another language's deck name. Rejected rather than coerced.
 		if self.language != "french" and self.kind != "manual":
 			raise ValueError(f"{self.language} cards can only be manual")
 		return self
@@ -254,6 +254,7 @@ class DeckConfig(Base):
 	as_is: str
 	manual: str
 	bulgarian: str
+	arabic: str
 
 
 class HealthResponse(Base):

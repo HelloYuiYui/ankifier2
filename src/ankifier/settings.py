@@ -7,7 +7,7 @@ from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Kind = str  # "generated" | "as_is" | "manual" -- see schemas.Kind
-Language = str  # "french" | "bulgarian" -- see schemas.Language
+Language = str  # "french" | "bulgarian" | "arabic" -- see schemas.Language
 
 
 class Settings(BaseSettings):
@@ -30,8 +30,9 @@ class Settings(BaseSettings):
 	anki_deck: str = "French::Vocabulary"
 	anki_asis_deck: str = "French::Grammar"
 	anki_manual_deck: str = "French::Grammar"
-	# Manual cards only, and only the one deck: nothing Bulgarian is generated.
+	# Manual cards only, one deck per language: only French is generated.
 	anki_bulgarian_deck: str = "Bulgarian::Vocabulary"
+	anki_arabic_deck: str = "Arabic::Vocabulary"
 	# Comma-separated. A plain string because pydantic-settings parses list
 	# fields as JSON, which would reject ANKI_TAGS=a,b.
 	anki_tags: str = "ankifier"
@@ -49,6 +50,7 @@ class Settings(BaseSettings):
 	# Empty means elevenlabs_voice_id. The model takes the language from the
 	# text, but the voice still sets the accent, so a native one reads better.
 	elevenlabs_voice_id_bulgarian: str = "Ywe24jn5elUzaO9vm6vG"
+	elevenlabs_voice_id_arabic: str = ""
 	elevenlabs_model: str = "eleven_multilingual_v2"
 	elevenlabs_output_format: str = "mp3_44100_128"
 	elevenlabs_timeout: float = 120.0
@@ -85,9 +87,12 @@ class Settings(BaseSettings):
 		self, kind: Kind, target: str | None = None, language: Language = "french"
 	) -> str:
 		"""A manual card may pick the vocabulary or grammar deck; other kinds ignore
-		`target`. A Bulgarian card has one deck whatever the target."""
-		if language == "bulgarian":
-			return self.anki_bulgarian_deck
+		`target`. A non-French card has one deck whatever the target."""
+		if language != "french":
+			return {
+				"bulgarian": self.anki_bulgarian_deck,
+				"arabic": self.anki_arabic_deck,
+			}[language]
 		if kind == "manual" and target in ("vocabulary", "grammar"):
 			return self.anki_deck if target == "vocabulary" else self.anki_asis_deck
 		return {
@@ -96,9 +101,11 @@ class Settings(BaseSettings):
 		}.get(kind, self.anki_deck)
 
 	def voice_for(self, language: Language = "french") -> str:
-		if language == "bulgarian" and self.elevenlabs_voice_id_bulgarian:
-			return self.elevenlabs_voice_id_bulgarian
-		return self.elevenlabs_voice_id
+		own = {
+			"bulgarian": self.elevenlabs_voice_id_bulgarian,
+			"arabic": self.elevenlabs_voice_id_arabic,
+		}.get(language)
+		return own or self.elevenlabs_voice_id
 
 	def tags_for(self, kind: Kind) -> list[str]:
 		"""Base tags, plus a tag marking the kind so each can be searched for."""

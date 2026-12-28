@@ -30,6 +30,7 @@ const DECK_OPTIONS: { value: ManualDeck; label: string }[] = [
 	{ value: 'vocabulary', label: 'Vocabulary' },
 	{ value: 'grammar', label: 'Grammar' },
 	{ value: 'bulgarian', label: 'Bulgarian' },
+	{ value: 'arabic', label: 'Arabic' },
 ]
 
 const SIDE_OPTIONS: { value: AudioSide; label: string }[] = [
@@ -42,6 +43,7 @@ const deckName = (value: ManualDeck, decks: HealthResponse['decks'] | null) =>
 		vocabulary: decks?.generated,
 		grammar: decks?.asIs,
 		bulgarian: decks?.bulgarian,
+		arabic: decks?.arabic,
 	})[value]
 
 /**
@@ -200,8 +202,8 @@ export function ManualInput() {
 				hiddenText: '',
 				hint: '',
 				level: null,
-				...(deck === 'bulgarian'
-					? { language: 'bulgarian' as const, deckTarget: null }
+				...(deck === 'bulgarian' || deck === 'arabic'
+					? { language: deck, deckTarget: null }
 					: { language: 'french' as const, deckTarget: deck }),
 				audioSide,
 				// Names a front without markers; the server names a cloze after

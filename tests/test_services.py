@@ -691,10 +691,11 @@ def test_a_bulgarian_card_is_read_by_the_bulgarian_voice(settings, anki, monkeyp
 	assert voices == [s.elevenlabs_voice_id, "bg-voice"]
 
 
+@pytest.mark.parametrize("language", ["bulgarian", "arabic"])
 @pytest.mark.parametrize("kind", ["generated", "as_is"])
-def test_only_a_manual_card_can_be_bulgarian(kind):
+def test_only_a_manual_card_can_be_non_french(kind, language):
 	with pytest.raises(ValueError, match="only be manual"):
-		draft(kind=kind, language="bulgarian")
+		draft(kind=kind, language=language)
 
 
 # ---------------------------------------------------------------------------

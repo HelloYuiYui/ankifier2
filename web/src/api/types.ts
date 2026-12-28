@@ -18,9 +18,9 @@ export interface GenerateRowInput {
 
 /**
  * The manual table's deck toggle. One choice in the UI, but two fields on the
- * wire: a Bulgarian card has a single deck, so it sends a language and no target.
+ * wire: a Bulgarian or Arabic card has a single deck, so it sends a language and no target.
  */
-export type ManualDeck = DeckTarget | 'bulgarian'
+export type ManualDeck = DeckTarget | 'bulgarian' | 'arabic'
 
 /** A row in the manual input table. */
 export interface ManualRowInput {

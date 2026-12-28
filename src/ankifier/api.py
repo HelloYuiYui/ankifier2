@@ -93,6 +93,7 @@ def health(settings: Settings = Depends(settings_dep)) -> HealthResponse:
 			as_is=settings.deck_for("as_is"),
 			manual=settings.deck_for("manual"),
 			bulgarian=settings.deck_for("manual", language="bulgarian"),
+			arabic=settings.deck_for("manual", language="arabic"),
 		),
 		target_lang=settings.target_lang,
 		anki_decks=decks,

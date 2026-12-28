@@ -28,7 +28,7 @@ export type DeckTarget = 'vocabulary' | 'grammar'
  * Picks the deck and the ElevenLabs voice. Only French is ever generated; the
  * server rejects any other language on a card that is not `manual`.
  */
-export type Language = 'french' | 'bulgarian'
+export type Language = 'french' | 'bulgarian' | 'arabic'
 
 /**
  * One prospective Anki note.
@@ -180,7 +180,13 @@ export interface AudioPreviewResponse {
 export interface HealthResponse {
 	anki: { ok: boolean; version: number | null; error: string | null }
 	keys: { mistral: boolean; elevenlabs: boolean }
-	decks: { generated: string; asIs: string; manual: string; bulgarian: string }
+	decks: {
+		generated: string
+		asIs: string
+		manual: string
+		bulgarian: string
+		arabic: string
+	}
 	targetLang: string
 	/** null when Anki is down -- distinct from an empty collection. */
 	ankiDecks: string[] | null
