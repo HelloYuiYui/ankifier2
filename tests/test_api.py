@@ -58,6 +58,7 @@ def test_health_when_anki_is_up(client, anki_up):
 	assert body["ankiDecks"] == ["Default", "French::Vocabulary"]
 	assert body["targetLang"] == "French"
 	assert body["decks"]["bulgarian"] == "Bulgarian::Vocabulary"
+	assert body["decks"]["arabic"] == "Arabic::Vocabulary"
 
 
 def test_health_is_200_even_when_anki_is_down(client, anki_down):

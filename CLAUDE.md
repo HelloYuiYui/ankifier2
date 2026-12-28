@@ -1,7 +1,7 @@
 # Ankifier — orientation for Claude
 
 Personal tool: turns French words/sentences into Anki cards (plus manual-only
-Bulgarian cards; see "Languages"). Mistral writes the
+Bulgarian and Arabic cards; see "Languages"). Mistral writes the
 sentence + translation, ElevenLabs reads it aloud, AnkiConnect (localhost:8765)
 adds the note. Single user, runs locally, Anki must be open.
 
@@ -109,20 +109,22 @@ Empty hint -> no `::`. Stray `[[`/`]]` are stripped. All of this lives in `cloze
 
 ## Languages
 
-`CardDraft.language` (`french` | `bulgarian`, default `french`). Only French is generated:
+`CardDraft.language` (`french` | `bulgarian` | `arabic`, default `french`). Only French is generated:
 the prompts, article parsing and gender enum are French, so a validator rejects any
 other language unless `kind == "manual"`. `GenerateRow` has no language. The language
 picks the deck and the voice (`settings.voice_for`: `ELEVENLABS_VOICE_ID_<LANG>`, empty =
 the default voice). ElevenLabs takes the *language* from the text: `eleven_multilingual_v2`
 ignores `language_code`. The voice is in the audio hash, so `/api/audio/preview` takes
-`language` too. Web: the manual deck toggle's third option sends `language: 'bulgarian'`.
-A new language means one enum value, a deck setting, and a voice setting.
+`language` too. Web: the manual deck toggle's Bulgarian/Arabic options send that `language` and no `deck_target`.
+A new language means one enum value (both mirrors), a deck setting and a voice setting (each
+added to the dicts in `deck_for`/`voice_for`), a `DeckConfig` field, and a manual deck option.
 
 ## Decks (settings.deck_for)
 
 `generated` -> `ANKI_DECK` (French::Vocabulary); `as_is` -> `ANKI_ASIS_DECK`
 (French::Grammar); `manual` -> `ANKI_MANUAL_DECK` (French::Grammar), or vocab/grammar via
-`deck_target`; any Bulgarian card -> `ANKI_BULGARIAN_DECK` (Bulgarian::Vocabulary). Tags (`services.note_tags`): `ANKI_TAGS` + `as-is`/`manual` + the CEFR level
+`deck_target`; any Bulgarian card -> `ANKI_BULGARIAN_DECK` (Bulgarian::Vocabulary), any Arabic
+card -> `ANKI_ARABIC_DECK` (Arabic::Vocabulary). Tags (`services.note_tags`): `ANKI_TAGS` + `as-is`/`manual` + the CEFR level
 + `noun`/`verb`/`adjective`/`adverb` + `masculine`/`feminine` for nouns. A missing value is no
 tag at all (no `unknown-*`): no level, a function word, a non-noun. A
 `(verb)`-style annotation in the input overrides Mistral's part of speech; only a noun keeps a gender.

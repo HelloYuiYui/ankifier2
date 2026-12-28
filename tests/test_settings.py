@@ -86,6 +86,17 @@ def test_bulgarian_uses_its_own_voice_when_set():
 	assert (s.voice_for("french"), s.voice_for("bulgarian")) == ("v", "bg")
 
 
+@pytest.mark.parametrize("target", ["vocabulary", "grammar", None])
+def test_an_arabic_card_has_one_deck_whatever_the_target(target):
+	assert settings().deck_for("manual", target, "arabic") == "Arabic::Vocabulary"
+
+
+def test_arabic_uses_the_default_voice_until_one_is_set():
+	assert settings(elevenlabs_voice_id="v").voice_for("arabic") == "v"
+	s = settings(elevenlabs_voice_id="v", elevenlabs_voice_id_arabic="ar")
+	assert s.voice_for("arabic") == "ar"
+
+
 @pytest.mark.parametrize(
 	"kind,expected",
 	[

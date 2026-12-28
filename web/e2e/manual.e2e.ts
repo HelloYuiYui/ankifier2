@@ -58,6 +58,7 @@ for (const [label, language, deckTarget] of [
 	['French::Vocabulary', 'french', 'vocabulary'],
 	['French::Grammar', 'french', 'grammar'],
 	['Bulgarian', 'bulgarian', null],
+	['Arabic', 'arabic', null],
 ] as const) {
 	test(`the ${label} deck toggle reaches the request`, async ({ page, api }) => {
 		await page.getByRole('radio', { name: label }).click()
